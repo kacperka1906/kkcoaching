@@ -2,8 +2,6 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import pricing from '../data/pricing.json';
-import { isOfferActive } from '../lib/promotions.mjs';
-import promotions from '../data/promotions.json';
 
 const services = await getCollection('services');
 const service = services.find(item => item.id.startsWith('en/') && item.id.includes('training-plan'));
@@ -11,10 +9,6 @@ if (!service) throw new Error('Missing English training-plan service content');
 
 const price = pricing.trainingPlan.price;
 const money = `${pricing.currency}${Number.isInteger(price) ? price.toFixed(0) : price.toFixed(2)}`;
-const octoberOffer = promotions.offers.find(offer => offer.id === 'october-2026-20-off-everything');
-const octoberPriceValue = price * 0.8;
-const octoberMoney = `${pricing.currency}${Number.isInteger(octoberPriceValue) ? octoberPriceValue.toFixed(0) : octoberPriceValue.toFixed(2)}`;
-const octoberOfferActive = isOfferActive(octoberOffer);
 
 const bestFor = [
   {
@@ -76,7 +70,7 @@ const structuredData = {
       offers: {
         '@type': 'Offer',
         priceCurrency: 'GBP',
-        price: octoberOfferActive ? octoberPriceValue : price,
+        price,
         availability: 'https://schema.org/InStock',
         url: 'https://kkcoaching.fit/training-plan'
       }
@@ -118,25 +112,10 @@ const structuredData = {
         <p class="lead">Train independently with a personalised workout plan built around your goal, weekly schedule, experience and available equipment.</p>
         <div
           class="plan-price-wrap"
-          data-price-schema-id="https://kkcoaching.fit/training-plan#service"
-          data-standard-price={price}
-          data-promotional-price={octoberOfferActive ? octoberPriceValue : undefined}
-          data-october-pricing
-          data-enabled={octoberOfferActive ? 'true' : 'false'}
-          data-start-date={octoberOffer?.startDate || ''}
-          data-end-date={octoberOffer?.endDate || ''}
-          data-auto-disable={octoberOffer?.autoDisableAfterEndDate ? 'true' : 'false'}
         >
-          <div class="price-line" data-standard-only hidden={octoberOfferActive}>
+          <div class="price-line" data-standard-only>
             <strong>{money}</strong><span>one-off</span>
           </div>
-          {octoberOfferActive && (
-            <div class="plan-october-price" data-october-only>
-              <span class="october-price-badge">OCTOBER · NEW CLIENTS −20%</span>
-              <span class="standard-price-line">Standard price <s>{money}</s></span>
-              <div class="price-line october-price"><strong>{octoberMoney}</strong><span>one-off</span></div>
-            </div>
-          )}
         </div>
         <div class="hero-actions">
           <a href="/contact" class="btn btn-primary">Ask About a Training Plan</a>
@@ -250,24 +229,6 @@ const structuredData = {
   .price-line { display: flex; align-items: baseline; gap: 9px; margin-top: 0; }
   .price-line strong { color: #F2F3F4; font-size: clamp(2rem, 4vw, 3rem); line-height: 1; }
   .price-line span { color: #C8CCD2; font-weight: 700; }
-  .plan-october-price { display: grid; justify-items: start; gap: 7px; }
-  .october-price-badge {
-    display: inline-flex;
-    align-items: center;
-    min-height: 25px;
-    padding: 6px 9px;
-    border-radius: 999px;
-    background: #3A2226;
-    border: 1px solid #6A3A41;
-    color: #F8C9CE;
-    font-size: .63rem;
-    line-height: 1;
-    font-weight: 900;
-    letter-spacing: .055em;
-  }
-  .standard-price-line { color: #AEB4BC; font-size: .82rem; font-weight: 700; }
-  .standard-price-line s { text-decoration-thickness: 1px; }
-  .october-price strong { color: #FFFFFF; }
   .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 26px 0 16px; }
   .scope-note { color: #AEB4BC; font-size: 0.82rem; }
   .hero-media img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); border: 1px solid #363A40; }
