@@ -8,17 +8,11 @@ const site = 'https://kkcoaching.fit';
 const offers = JSON.parse(readFileSync(new URL('../src/data/promotions.json', import.meta.url), 'utf8')).offers;
 const trial = 'free-7-day-kk-coaching-trial';
 const taster = 'october-2026-free-pt-taster';
-const october = 'october-2026-20-off-everything';
-const winterPt = 'winter-kickstart-2026-pt';
-const winterHybrid = 'winter-kickstart-2026-hybrid';
 
-function mockSite({ now = '2026-10-16T12:00:00Z', missingTrial = false, missingWinter = false, oldDiscount = false, missingNoStore = false } = {}) {
+function mockSite({ now = '2026-10-16T12:00:00Z', missingTrial = false, missingTaster = false, oldDiscount = false, missingNoStore = false } = {}) {
   const clock = new Date(now);
   const ids = activeOfferIds(offers, clock);
-  const discount = ids.includes(october);
-  const homeIds = [trial, taster, ...(discount ? [october] : []),
-    ...(ids.includes(winterPt) ? [winterPt] : []),
-    ...(ids.includes(winterHybrid) ? [winterHybrid] : [])];
+  const homeIds = [trial, taster];
   const mocks = new Map();
 
   mocks.set('/promotion-state.json', {
@@ -30,7 +24,7 @@ function mockSite({ now = '2026-10-16T12:00:00Z', missingTrial = false, missingW
   });
 
   for (const [lang, home] of [['en', '/'], ['pl', '/pl/']]) {
-    const cards = homeIds.filter(id => !(id === trial && missingTrial) && !(id === winterPt && missingWinter))
+    const cards = homeIds.filter(id => !(id === trial && missingTrial) && !(id === taster && missingTaster))
       .map(id => '<article data-promotion-id="' + id + '"></article>').join('');
     mocks.set(home, { body:
       '<html><head><link rel="canonical" href="' + site + home + '"></head>' +
@@ -45,7 +39,7 @@ function mockSite({ now = '2026-10-16T12:00:00Z', missingTrial = false, missingW
     const planId = site + (lang === 'pl' ? '/pl/training-plan#service' : '/training-plan#service');
     mocks.set((lang === 'pl' ? '/pl' : '') + '/training-plan/', {
       body: '<script type="application/ld+json">' +
-        JSON.stringify({ '@graph': [{ '@id': planId, offers: { price: discount ? 24 : 30 } }] }) +
+        JSON.stringify({ '@graph': [{ '@id': planId, offers: { price: 30 } }] }) +
         '</script>'
     });
   }
@@ -71,13 +65,13 @@ test('release smoke checks only read-only public routes and passes October', asy
   assert(fixture.paths.every(path => !path.includes('/.netlify/functions/')));
 });
 
-test('release smoke passes November when Winter PT and Hybrid replace expired October discount', async () => {
+test('release smoke passes November with permanent offers', async () => {
   const fixture = mockSite({ now: '2026-11-02T18:30:00Z' });
   assert.deepEqual(await checkPublishedSite(fixture), []);
 });
 
-test('release smoke catches a missing Winter PT card in November without requiring deprecated October discount', async () => {
-  const problems = await checkPublishedSite(mockSite({ now: '2026-11-02T18:30:00Z', missingWinter: true }));
+test('release smoke catches a missing permanent taster', async () => {
+  const problems = await checkPublishedSite(mockSite({ now: '2026-11-02T18:30:00Z', missingTaster: true }));
   assert(problems.some(p => p.includes('unexpected live promotion cards')));
 });
 

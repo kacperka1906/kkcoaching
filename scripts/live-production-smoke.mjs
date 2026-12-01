@@ -2,15 +2,13 @@
 // change CMS data or call payment/analytics endpoints.
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { activeOfferIds, isOfferActive } from '../src/lib/promotions.mjs';
+import { activeOfferIds } from '../src/lib/promotions.mjs';
 
 const site = 'https://kkcoaching.fit';
 const offers = JSON.parse(readFileSync(new URL('../src/data/promotions.json', import.meta.url), 'utf8')).offers;
 const pricing = JSON.parse(readFileSync(new URL('../src/data/pricing.json', import.meta.url), 'utf8'));
-const october = offers.find(offer => offer.id === 'october-2026-20-off-everything');
 const trialId = 'free-7-day-kk-coaching-trial';
 const tasterId = 'october-2026-free-pt-taster';
-const octoberId = 'october-2026-20-off-everything';
 
 function must(condition, message) {
   if (!condition) throw new Error(message);
@@ -51,16 +49,9 @@ export async function checkPublishedSite({ fetcher = fetch, now = new Date() } =
   }
 
   const activeIds = activeOfferIds(offers, now);
-  const discountActive = isOfferActive(october, now);
-  // Mirror the known homepage card order across the October and November campaigns.
-  // The permanent free taster retains its historical October-prefixed technical ID.
-  const expectedHomepageIds = [
-    trialId,
-    tasterId,
-    ...(discountActive ? [octoberId] : []),
-    ...(activeIds.includes('winter-kickstart-2026-pt') ? ['winter-kickstart-2026-pt'] : []),
-    ...(activeIds.includes('winter-kickstart-2026-hybrid') ? ['winter-kickstart-2026-hybrid'] : [])
-  ];
+  const extraHomeOffers = offers.filter(o => activeIds.includes(o.id) && o.display.homepage && ![trialId, tasterId].includes(o.id))
+    .sort((a, b) => Number(b.featured) - Number(a.featured) || b.priority - a.priority);
+  const expectedHomepageIds = [trialId, tasterId, ...extraHomeOffers.map(o => o.id)];
 
   await check('promotion-state', async () => {
     const { body, headers } = await get('/promotion-state.json');
@@ -85,9 +76,7 @@ export async function checkPublishedSite({ fetcher = fetch, now = new Date() } =
         '7-day trial has incorrect or missing checkout destination');
       must(body.includes((language === 'pl' ? '/pl' : '') + '/contact/?interest=taster'),
         'free taster CTA is missing or incorrectly linked');
-      if (!discountActive) {
-        must(!body.includes('data-october-only'), 'expired promotional pricing remains in original HTML');
-      }
+      must(!/data-october-only|winter-kickstart-2026|moja-kolej-2027/i.test(body), 'expired promotional pricing or campaign remains in original HTML');
       must(/<h1(?:\s|>)/i.test(body), 'homepage H1 missing');
       must(body.includes('rel="canonical"'), 'canonical tag missing');
     });
@@ -102,7 +91,7 @@ export async function checkPublishedSite({ fetcher = fetch, now = new Date() } =
     await check(language + ' training plan', async () => {
       const { body } = await get((language === 'pl' ? '/pl' : '') + '/training-plan/');
       const price = planOfferPrice(body, language);
-      const expectedPrice = pricing.trainingPlan.price * (discountActive ? 0.8 : 1);
+      const expectedPrice = pricing.trainingPlan.price;
       must(price === expectedPrice,
         'training plan structured-data price differs from the active offer: ' + price);
     });
