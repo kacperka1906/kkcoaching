@@ -13,7 +13,7 @@ const languageOptions = [...formCopy.languageOptions].reverse();
   <section class="page-hero on-dark">
     <div class="container">
       <span class="eyebrow">{copy.hero.eyebrow[lang]}</span>
-      <h1>{copy.hero.heading[lang]}</h1>
+      <h1 id="contact-heading">{copy.hero.heading[lang]}</h1>
       <p class="lead">{copy.hero.body[lang]}</p>
     </div>
   </section>
@@ -63,6 +63,11 @@ const languageOptions = [...formCopy.languageOptions].reverse();
   const initialIntent = allowedUrlIntents.has(requestedIntent) ? requestedIntent : '';
 
   if (interestSelect && initialIntent) interestSelect.value = initialIntent;
+  if (initialIntent === 'taster') {
+    const heading = document.getElementById('contact-heading');
+    const tasterLabel = interestSelect?.selectedOptions[0]?.textContent;
+    if (heading && tasterLabel) heading.textContent = tasterLabel;
+  }
   if (leadIntent) leadIntent.value = initialIntent || 'direct';
   const submitButton = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
   let isSubmitting = false;

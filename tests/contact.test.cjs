@@ -12,7 +12,15 @@ const root = path.resolve(__dirname, '..');
 // Every fetch in this suite is replaced by a local stub. No enquiries or GA requests are sent.
 function contactPage(lang, intent = '', fetchImpl = async () => ({ ok: true }), analytics = true) {
   const source = fs.readFileSync(path.join(root, 'src/pages', lang === 'pl' ? 'pl/contact.astro' : 'contact.astro'), 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
-  const interest = { value: '' };
+  const copy = require('../src/data/pages-v2.json').contact;
+  const heading = { textContent: copy.hero.heading[lang] };
+  const interest = {
+    value: '',
+    get selectedOptions() {
+      return copy.form.interestOptions.filter(option => option.value === this.value)
+        .map(option => ({ textContent: option[lang] }));
+    }
+  };
   const leadIntent = { value: 'direct' };
   const button = { disabled: false };
   const status = { textContent: '' };
@@ -37,11 +45,11 @@ function contactPage(lang, intent = '', fetchImpl = async () => ({ ok: true }), 
   const window = { location: { search: intent ? `?interest=${intent}` : '', href: '' } };
   if (analytics) window.gtag = (...args) => events.push(args);
   vm.runInNewContext(transformSync(source, { loader: 'ts' }).code, {
-    document: { getElementById: id => id === 'contact-form' ? form : status }, window,
+    document: { getElementById: id => ({ 'contact-form': form, 'contact-heading': heading, 'form-status': status })[id] }, window,
     URLSearchParams, FormData: MockFormData,
     fetch: async (url, options) => { requests.push({ url, body: JSON.parse(options.body) }); return fetchImpl(); }
   });
-  return { interest, leadIntent, button, status, attributes, window, events, requests, fields,
+  return { heading, interest, leadIntent, button, status, attributes, window, events, requests, fields,
     submit: () => submit({ preventDefault() {} }), setValidity: value => { isValid = value; } };
 }
 
@@ -53,6 +61,10 @@ for (const lang of ['en', 'pl']) {
       const expected = intent && intent !== 'invalid' ? intent : 'direct';
       assert.equal(page.interest.value, expected === 'direct' ? '' : expected);
       assert.equal(page.leadIntent.value, expected);
+      const expectedHeading = intent === 'taster'
+        ? { en: 'Free 1:1 Taster Session', pl: 'Darmowy trening próbny 1:1' }
+        : { en: 'Book Your Free Consultation', pl: 'Umów bezpłatną konsultację' };
+      assert.equal(page.heading.textContent, expectedHeading[lang]);
       page.interest.value = 'unsure';
       const first = page.submit();
       const second = page.submit();
