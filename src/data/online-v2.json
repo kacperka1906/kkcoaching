@@ -2,7 +2,7 @@
   "seo": {
     "title": {
       "en": "Online Personal Trainer UK | Fitness Coach | KK Coaching",
-      "pl": "Trener personalny online UK | Polski trener | KK Coaching"
+      "pl": "Trener personalny online po polsku w UK | KK Coaching"
     },
     "description": {
       "en": "Online personal trainer and fitness coach across the UK. Individual training plan, personalised meal plan, check-ins, progress tracking and video feedback.",
@@ -12,15 +12,15 @@
   "hero": {
     "eyebrow": {
       "en": "Online personal training across the UK",
-      "pl": "Polski coaching online w UK i poza UK"
+      "pl": "W całej Wielkiej Brytanii i poza UK"
     },
     "heading": {
       "en": "Online Personal Trainer & Fitness Coach UK",
-      "pl": "Trener personalny online UK — coaching po polsku"
+      "pl": "Trener personalny online po polsku"
     },
     "lead": {
-      "en": "Get a personalised training plan, a full meal plan built around your calorie and macronutrient targets and food preferences where practical, regular accountability and ongoing support from an online coach.",
-      "pl": "Dostajesz indywidualny plan treningowy oraz pełny jadłospis z konkretnymi posiłkami i porcjami, dopasowany do Twojego celu i w miarę możliwości do tego, co lubisz jeść. Do tego regularne raporty i kontakt ze mną między nimi."
+      "en": "Your personalised training programme and meal plan are in the app. We review your progress at each check-in. If you’d like feedback on your technique, you can send me a video of the exercise.",
+      "pl": "W aplikacji masz indywidualny plan treningowy i jadłospis z porcjami. Na podstawie Twoich raportów omawiamy postępy. Chcesz sprawdzić technikę? Możesz wysłać mi nagranie ćwiczenia."
     },
     "primaryCta": {
       "en": "Apply for Online Coaching",
@@ -82,12 +82,12 @@
     "cards": [
       {
         "title": {
-          "en": "A plan built for your goal",
-          "pl": "Plan, który pasuje do Twojego życia"
+          "en": "What if your shifts change?",
+          "pl": "Co, jeśli zmieni Ci się grafik?"
         },
         "body": {
-          "en": "Training is matched to your experience, equipment, schedule and whether the priority is fat loss, muscle gain, recomposition or getting consistent again.",
-          "pl": "Trening dopasowuję do Twojego doświadczenia, sprzętu, grafiku i celu. Masz wiedzieć, co robisz i dlaczego — bez ciągłego zmieniania kierunku."
+          "en": "Say you’ve got two free evenings instead of three this week. We can spread the main exercises over two full-body sessions and move the shorter extras to a quieter week.",
+          "pl": "Po zmianie grafiku masz tylko dwa wolne wieczory zamiast trzech? Możemy rozłożyć główne ćwiczenia na dwa treningi całego ciała, a dodatki zostawić na spokojniejszy tydzień."
         }
       },
       {
