@@ -5,6 +5,7 @@ import Hero from '../../components/Hero.astro';
 import Promotions from '../../components/Promotions.astro';
 import ServiceCard from '../../components/ServiceCard.astro';
 import AllInOneReviews from '../../components/reviews/AllInOneReviews.astro';
+import { homeCardCopy } from '../../data/home-service-cards';
 import site from '../../data/site.pl.json';
 import admin from '../../data/admin-v2.json';
 
@@ -48,8 +49,7 @@ const featured = consentedTestimonials.find(t => t.data.featured) ?? consentedTe
         {allServices.map(service => (
           <ServiceCard
             title={service.data.title}
-            tagline={service.data.tagline}
-            bullets={service.data.bullets.slice(0, 3)}
+            {...homeCardCopy(service)}
             ctaLabel={service.data.ctaLabel}
             ctaTarget={service.data.ctaTarget}
             image={service.data.image}
