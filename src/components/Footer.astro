@@ -15,7 +15,7 @@ const locationPages = new Set(['/', '/pl', '/services', '/pl/services', '/hybrid
 const pricingPages = new Set(['/personal-training-cwmbran', '/online-coaching', '/hybrid-coaching', '/pl/personal-training-cwmbran', '/pl/online-coaching', '/pl/hybrid-coaching']);
 const relatedPages = new Set(['/personal-training-cwmbran', '/online-coaching', '/hybrid-coaching', '/training-plan', '/pl/personal-training-cwmbran', '/pl/online-coaching', '/pl/hybrid-coaching', '/pl/training-plan']);
 const showTrainingLocation = locationPages.has(pathname) && admin.location.enabled;
-const showReviews = pathname === '/' || pathname === '/pl';
+const showReviews = admin.reviews.enabled && (pathname === '/' || pathname === '/pl');
 const showPricing = pricingPages.has(pathname);
 const showRelated = relatedPages.has(pathname);
 const showAuthorProfileSchema = pathname === '/about' || pathname === '/pl/about';

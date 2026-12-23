@@ -2,6 +2,7 @@
 import pricing from '../data/pricing.json';
 
 interface Props {
+  heading?: 'h2' | 'h3';
   title: string;
   tagline: string;
   bullets: string[];
@@ -15,6 +16,7 @@ interface Props {
 }
 
 const {
+  heading: Heading = 'h3',
   title,
   tagline,
   bullets,
@@ -92,7 +94,7 @@ const githubFallback = image.startsWith('/images/')
     {badgeEnabled && <span class="service-badge">{badgeLabel}</span>}
   </div>
   <div class="service-body">
-    <h3>{title}</h3>
+    <Heading class="service-heading">{title}</Heading>
     {priceLabel && (
       <div
         class="service-price-wrap"
@@ -108,22 +110,19 @@ const githubFallback = image.startsWith('/images/')
   </div>
 </article>
 
-<script is:inline>
-  (() => {
-    document.querySelectorAll('img[data-github-fallback]').forEach((img) => {
-      if (img.dataset.fallbackBound === '1') return;
-      img.dataset.fallbackBound = '1';
-      img.addEventListener('error', () => {
-        const fallback = img.dataset.githubFallback;
-        if (!fallback || img.dataset.fallbackTried === '1') return;
-        img.dataset.fallbackTried = '1';
-        img.src = fallback;
-      });
-    });
-  })();
+<script>
+  // Astro bundles this once per page. A cached error can predate the module.
+  document.querySelectorAll<HTMLImageElement>('img[data-github-fallback]').forEach((img) => {
+    const useFallback = () => {
+      const fallback = img.dataset.githubFallback;
+      if (!fallback || img.dataset.fallbackTried === '1') return;
+      img.dataset.fallbackTried = '1';
+      img.src = fallback;
+    };
+    img.addEventListener('error', useFallback, { once: true });
+    if (img.complete && !img.naturalWidth) useFallback();
+  });
 </script>
-
-
 
 <style>
   .service-card {
@@ -158,8 +157,8 @@ const githubFallback = image.startsWith('/images/')
     box-shadow: 0 4px 14px rgba(0,0,0,0.22);
   }
   .service-body { padding: 24px; display: flex; flex-direction: column; flex: 1; min-width: 0; }
-  .service-body h3 { color: var(--graphite); font-size: 1.2rem; margin-bottom: 8px; }
-  .featured .service-body h3 { color: var(--red); }
+  .service-body .service-heading { color: var(--graphite); font-size: 1.2rem; margin-bottom: 8px; }
+  .featured .service-body .service-heading { color: var(--red); }
   .service-price-wrap { margin-bottom: 10px; }
   .service-price {
     color: var(--red) !important;
@@ -180,7 +179,7 @@ const githubFallback = image.startsWith('/images/')
 
   @media (max-width: 620px) {
     .service-body { padding: 22px 18px; }
-    .service-body h3 { font-size: 1.12rem; }
+    .service-body .service-heading { font-size: 1.12rem; }
     .service-price { font-size: 1rem !important; }
     .service-body p { font-size: 0.92rem; }
     .service-body ul { font-size: 0.88rem; }
