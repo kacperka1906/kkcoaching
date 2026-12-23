@@ -24,6 +24,30 @@ for (const path of ['/', '/pl/']) {
     });
   }
 
+  test(`reserve the square coach photo on the PT page: ${path}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    let resume;
+    const gate = new Promise(resolve => { resume = resolve; });
+    // Astro preview has no Netlify image CDN. Use the same square source.
+    await page.route('**/images/photo-collage.png-1-.png', async route => {
+      await gate;
+      await route.fulfill({ path: 'public/images/photo-collage-source.png' });
+    });
+    const photo = page.locator('.coach-proof img');
+    let before;
+    try {
+      await page.goto(path + 'personal-training-cwmbran/', { waitUntil: 'domcontentloaded' });
+      await photo.scrollIntoViewIfNeeded();
+      before = await photo.boundingBox();
+      expect(await photo.evaluate(img => img.complete)).toBe(false);
+      expect(before.height).toBeCloseTo(before.width, 0);
+    } finally {
+      resume();
+    }
+    await photo.evaluate(img => img.decode());
+    expect((await photo.boundingBox()).height).toBeCloseTo(before.height, 0);
+  });
+
   test(`reserve the lazy transformation photo before download: ${path}`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 800 });
     let resume;
