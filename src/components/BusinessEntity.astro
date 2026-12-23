@@ -1,35 +1,74 @@
 ---
-import siteEn from '../data/site.en.json';
+import admin from '../data/admin-v2.json';
 import pricing from '../data/pricing.json';
+import details from '../data/service-details-v2.json';
+import hybrid from '../data/hybrid-v2.json';
+import online from '../data/online-v2.json';
+import { siteUrl, businessId, personId, locationId, serviceIdentity } from '../lib/coaching-schema';
 
-const siteUrl = 'https://kkcoaching.fit';
-const businessId = `${siteUrl}/#business`;
-const personId = `${siteUrl}/#kacper-kaszowski`;
-const locationId = `${siteUrl}/#jd-gyms-cwmbran-training-location`;
-const sameAs = [siteEn.meta.instagramUrl, siteEn.meta.facebookUrl].filter(Boolean);
+const { brand, contact, location, reviews } = admin;
+const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const lang = pathname === '/pl' || pathname.startsWith('/pl/') ? 'pl' : 'en';
+const prefix = lang === 'pl' ? '/pl' : '';
+const alternateName = brand.siteName + ' by ' + brand.ownerName;
+const sameAs = [contact.instagramUrl, contact.facebookUrl, reviews.googleReviewsUrl].filter(Boolean);
+
+// Separate Maps listings. The club is the training venue, not KK Coaching's own premises.
+const venuePlaceId = 'ChIJb1u0IADfcUgRHTxdgX_ytIE';
+const placeIdentifier = (value: string) => ({ '@type': 'PropertyValue', propertyID: 'Google Place ID', value });
+const postalAddress = (streetAddress: string) => ({
+  '@type': 'PostalAddress',
+  streetAddress,
+  addressLocality: location.city,
+  postalCode: location.postcode,
+  addressCountry: location.country
+});
+
+// Link to the detailed Service already present on its own landing page.
+function itemOffered(slug: string, name: string, serviceType: string) {
+  const path = prefix + '/' + slug;
+  const service = serviceIdentity(path);
+  return pathname === path ? { '@id': service['@id'] } : { ...service, name, serviceType };
+}
 
 const structuredData = {
   '@context': 'https://schema.org',
   '@graph': [
     {
+      '@type': 'WebSite',
+      '@id': siteUrl + '/#website',
+      url: siteUrl + '/',
+      name: brand.siteName,
+      alternateName,
+      publisher: { '@id': businessId }
+    },
+    {
       '@type': 'Organization',
       '@id': businessId,
-      name: 'KK Coaching',
-      alternateName: 'KK Coaching by Kacper Kaszowski',
+      name: brand.siteName,
+      alternateName,
+      identifier: placeIdentifier(reviews.googlePlaceId),
+      location: { '@id': locationId },
       slogan: 'Train. Transform. Thrive.',
       url: `${siteUrl}/`,
       description: 'Personal training in Cwmbran and online fitness coaching with individual training programmes, personalised meal plans for online and hybrid clients, and regular progress tracking.',
       image: `${siteUrl}/images/kacper-kaszowski-personal-trainer-cwmbran.jpg`,
-      logo: `${siteUrl}/images/logo.png`,
-      email: siteEn.meta.contactEmail,
-      telephone: siteEn.meta.whatsappNumber,
-      contactPoint: {
-        '@type': 'ContactPoint',
-        contactType: 'customer enquiries',
-        telephone: siteEn.meta.whatsappNumber,
-        email: siteEn.meta.contactEmail,
-        availableLanguage: ['en', 'pl']
-      },
+      logo: new URL(brand.logo, siteUrl).href,
+      email: contact.email,
+      telephone: contact.phone,
+      contactPoint: [
+        {
+          '@type': 'ContactPoint',
+          contactType: 'customer enquiries',
+          telephone: contact.phone,
+          email: contact.email,
+          availableLanguage: ['en', 'pl']
+        },
+        {
+          ...postalAddress('JD Gyms, Gwent Sq'),
+          contactType: 'in-person coaching'
+        }
+      ],
       areaServed: [
         { '@type': 'City', name: 'Cwmbran' },
         { '@type': 'AdministrativeArea', name: 'Torfaen' },
@@ -42,41 +81,25 @@ const structuredData = {
         itemListElement: [
           {
             '@type': 'Offer',
-            itemOffered: {
-              '@type': 'Service',
-              name: '1:1 Personal Training in Cwmbran',
-              url: `${siteUrl}/personal-training-cwmbran`,
-              serviceType: 'Personal Training'
-            }
+            itemOffered: itemOffered('personal-training-cwmbran', details.personalTraining.hero.heading[lang], 'Personal Training')
           },
           {
             '@type': 'Offer',
-            itemOffered: {
-              '@type': 'Service',
-              name: 'Online Personal Training and Fitness Coaching',
-              url: `${siteUrl}/online-coaching`,
-              serviceType: 'Online Personal Training'
-            }
+            itemOffered: itemOffered('online-coaching', online.hero.heading[lang], 'Online Personal Training')
           },
           {
             '@type': 'Offer',
-            itemOffered: {
-              '@type': 'Service',
-              name: 'Hybrid Personal Training in Cwmbran',
-              url: `${siteUrl}/hybrid-coaching`,
-              serviceType: 'Hybrid Personal Training and Online Coaching'
-            }
+            itemOffered: itemOffered('hybrid-coaching', hybrid.hero.heading[lang], lang === 'pl'
+              ? 'Coaching hybrydowy — trening personalny i coaching online'
+              : 'Hybrid Personal Training and Online Fitness Coaching')
           },
           {
             '@type': 'Offer',
             priceCurrency: 'GBP',
             price: pricing.trainingPlan.price,
-            itemOffered: {
-              '@type': 'Service',
-              name: 'Personalised Training Plan',
-              url: `${siteUrl}/training-plan`,
-              serviceType: 'Personalised Training Programme'
-            }
+            itemOffered: itemOffered('training-plan',
+              lang === 'pl' ? 'Indywidualny plan treningowy' : 'Personalised Training Plan',
+              lang === 'pl' ? 'Indywidualny program treningowy' : 'Personalised Training Programme')
           }
         ]
       },
@@ -87,11 +110,11 @@ const structuredData = {
     {
       '@type': 'Person',
       '@id': personId,
-      name: 'Kacper Kaszowski',
-      jobTitle: 'Personal Trainer',
-      url: `${siteUrl}/about`,
+      name: brand.ownerName,
+      jobTitle: lang === 'pl' ? 'Trener personalny' : 'Personal Trainer',
+      url: siteUrl + '/about/',
       image: `${siteUrl}/images/kacper-kaszowski-personal-trainer-cwmbran.jpg`,
-      sameAs,
+      workLocation: { '@id': locationId },
       knowsLanguage: ['English', 'Polish'],
       knowsAbout: [
         'Personal training',
@@ -128,18 +151,13 @@ const structuredData = {
     {
       '@type': 'Place',
       '@id': locationId,
-      name: 'JD Gyms Cwmbran',
+      name: location.venueName,
       url: 'https://www.jdgyms.co.uk/gym/cwmbran/',
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: '17-18 Gwent Square',
-        addressLocality: 'Cwmbran',
-        addressRegion: 'Torfaen',
-        postalCode: 'NP44 1PW',
-        addressCountry: 'GB'
-      }
+      identifier: placeIdentifier(venuePlaceId),
+      hasMap: 'https://www.google.com/maps/search/?api=1&query=JD+Gyms+Cwmbran&query_place_id=' + venuePlaceId,
+      address: postalAddress(location.addressLine1.replace('–', '-').replace(/ Square$/, ' Sq'))
     }
   ]
 };
 ---
-<script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+<script type="application/ld+json" set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')} />

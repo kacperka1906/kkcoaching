@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ServiceCard from '../components/ServiceCard.astro';
 import site from '../data/site.en.json';
 import pages from '../data/pages-v2.json';
+import { serviceIdentity } from '../lib/coaching-schema';
 
 const lang = 'en';
 const copy = pages.services;
@@ -20,12 +21,8 @@ const structuredData = {
   itemListElement: allServices.map((service, index) => ({
     '@type': 'ListItem',
     position: index + 1,
-    item: {
-      '@type': 'Service',
-      name: service.data.title,
-      url: `https://kkcoaching.fit${service.data.ctaTarget}`,
-      provider: { '@id': 'https://kkcoaching.fit/#business' }
-    }
+    name: service.data.title,
+    item: { '@id': serviceIdentity(service.data.ctaTarget)['@id'] }
   }))
 };
 ---

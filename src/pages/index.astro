@@ -6,7 +6,6 @@ import Promotions from '../components/Promotions.astro';
 import ServiceCard from '../components/ServiceCard.astro';
 import AllInOneReviews from '../components/reviews/AllInOneReviews.astro';
 import site from '../data/site.en.json';
-import admin from '../data/admin-v2.json';
 
 const allServices = (await getCollection('services'))
   .filter(s => s.id.startsWith('en/'))
@@ -15,52 +14,6 @@ const allServices = (await getCollection('services'))
 const testimonials = await getCollection('testimonials');
 const consentedTestimonials = testimonials.filter(t => t.data.consentOnFile && !t.id.includes('kacper-own-story'));
 const featured = consentedTestimonials.find(t => t.data.featured) ?? consentedTestimonials[0];
-
-const siteUrl = String(Astro.site).replace(/\/$/, '');
-const businessId = `${siteUrl}/#business`;
-const personId = `${siteUrl}/#kacper-kaszowski`;
-const websiteId = `${siteUrl}/#website`;
-const socialProfiles = [site.meta.instagramUrl, site.meta.facebookUrl || admin.contact.facebookUrl].filter(Boolean);
-const businessProfiles = [...socialProfiles, admin.reviews.googleReviewsUrl].filter(Boolean);
-
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'WebSite',
-      '@id': websiteId,
-      url: `${siteUrl}/`,
-      name: 'KK Coaching',
-      alternateName: 'KK Coaching by Kacper Kaszowski',
-      publisher: { '@id': businessId }
-    },
-    {
-      '@type': 'Organization',
-      '@id': businessId,
-      name: 'KK Coaching',
-      description: 'Personal training in Cwmbran and online fitness coaching with individual training programmes, personalised meal plans for online and hybrid clients, and progress tracking.',
-      image: `${siteUrl}/images/kacper-kaszowski-personal-trainer-cwmbran.jpg`,
-      logo: `${siteUrl}/images/logo.png`,
-      url: `${siteUrl}/`,
-      email: site.meta.contactEmail,
-      telephone: site.meta.whatsappNumber,
-      sameAs: businessProfiles,
-      founder: { '@id': personId },
-      areaServed: ['Cwmbran', 'Torfaen', 'South Wales', 'United Kingdom'],
-      knowsLanguage: ['English', 'Polish']
-    },
-    {
-      '@type': 'Person',
-      '@id': personId,
-      name: 'Kacper Kaszowski',
-      jobTitle: 'Personal Trainer',
-      url: `${siteUrl}/about`,
-      image: `${siteUrl}/images/kacper-kaszowski-personal-trainer-cwmbran.jpg`,
-      sameAs: socialProfiles,
-      worksFor: { '@id': businessId }
-    }
-  ]
-};
 ---
 <BaseLayout
   title="Personal Trainer Cwmbran & Online Coach | KK Coaching"
@@ -68,7 +21,6 @@ const structuredData = {
   lang="en"
   path="/"
   altPath="/pl"
-  structuredData={structuredData}
 >
   <Hero
     heading={site.hero.heading}

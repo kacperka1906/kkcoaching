@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ResourceArticleBody from '../../../components/ResourceArticleBody.astro';
+import { personId, businessId } from '../../../lib/coaching-schema';
 import resources from '../../../data/resources-v1.json';
 
 export function getStaticPaths() {
@@ -26,18 +27,8 @@ const structuredData = {
       datePublished: article.published,
       dateModified: article.updated,
       mainEntityOfPage: { '@type': 'WebPage', '@id': url },
-      author: {
-        '@type': 'Person',
-        '@id': 'https://kkcoaching.fit/#kacper-kaszowski',
-        name: 'Kacper Kaszowski',
-        url: 'https://kkcoaching.fit/pl/about'
-      },
-      publisher: {
-        '@type': 'Organization',
-        '@id': 'https://kkcoaching.fit/#business',
-        name: 'KK Coaching',
-        url: 'https://kkcoaching.fit/'
-      }
+      author: { '@id': personId },
+      publisher: { '@id': businessId }
     },
     {
       '@type': 'BreadcrumbList',

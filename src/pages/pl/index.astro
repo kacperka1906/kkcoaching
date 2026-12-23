@@ -15,51 +15,6 @@ const allServices = (await getCollection('services'))
 const testimonials = await getCollection('testimonials');
 const consentedTestimonials = testimonials.filter(t => t.data.consentOnFile && !t.id.includes('kacper-own-story'));
 const featured = consentedTestimonials.find(t => t.data.featured) ?? consentedTestimonials[0];
-
-const siteUrl = String(Astro.site).replace(/\/$/, '');
-const businessId = `${siteUrl}/#business`;
-const personId = `${siteUrl}/#kacper-kaszowski`;
-const websiteId = `${siteUrl}/#website`;
-const socialProfiles = [site.meta.instagramUrl, site.meta.facebookUrl || admin.contact.facebookUrl].filter(Boolean);
-const businessProfiles = [...socialProfiles, admin.reviews.googleReviewsUrl].filter(Boolean);
-const structuredData = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'WebSite',
-      '@id': websiteId,
-      url: `${siteUrl}/`,
-      name: 'KK Coaching',
-      alternateName: 'KK Coaching by Kacper Kaszowski',
-      publisher: { '@id': businessId }
-    },
-    {
-      '@type': 'Organization',
-      '@id': businessId,
-      name: 'KK Coaching',
-      description: 'Trening personalny w Cwmbran i coaching online z indywidualnym planem treningowym, pełnym jadłospisem w prowadzeniu online i hybrydowym oraz kontrolą postępów.',
-      image: `${siteUrl}/images/kacper-kaszowski-personal-trainer-cwmbran.jpg`,
-      logo: `${siteUrl}/images/logo.png`,
-      url: `${siteUrl}/`,
-      email: site.meta.contactEmail,
-      telephone: site.meta.whatsappNumber,
-      sameAs: businessProfiles,
-      founder: { '@id': personId },
-      areaServed: ['Cwmbran', 'Torfaen', 'South Wales', 'United Kingdom'],
-      knowsLanguage: ['Polish', 'English']
-    },
-    {
-      '@type': 'Person',
-      '@id': personId,
-      name: 'Kacper Kaszowski',
-      jobTitle: 'Trener personalny',
-      url: `${siteUrl}/pl/about`,
-      image: `${siteUrl}/images/kacper-kaszowski-personal-trainer-cwmbran.jpg`,
-      sameAs: socialProfiles,
-      worksFor: { '@id': businessId }
-    }
-  ]
-};
 ---
 <BaseLayout
   title={admin.home.seo.title.pl}
@@ -67,7 +22,6 @@ const structuredData = {
   lang="pl"
   path="/pl"
   altPath="/"
-  structuredData={structuredData}
 >
   <Hero
     heading={site.hero.heading}
