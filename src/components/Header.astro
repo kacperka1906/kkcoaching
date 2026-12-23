@@ -25,7 +25,6 @@ const compactOnScroll = admin.header.compactOnScroll;
 ---
 <header
   class:list={['site-header', { 'sticky-mobile': stickyMobile, 'polish-header': lang === 'pl' }]}
-  data-sticky-mobile={String(stickyMobile)}
   data-compact-on-scroll={String(compactOnScroll)}
   id="siteHeader"
 >
@@ -70,11 +69,6 @@ const compactOnScroll = admin.header.compactOnScroll;
       destination.searchParams.set('interest', requestedIntent);
       languageLink.setAttribute('href', destination.pathname + destination.search);
     }
-  }
-
-
-  if (header?.dataset.stickyMobile === 'true') {
-    document.body.classList.add('has-fixed-mobile-header');
   }
 
   const closeMenu = (returnFocus = false) => {

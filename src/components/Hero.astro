@@ -76,15 +76,34 @@ const { heading, lead, ctaPrimary, ctaPrimaryHref, ctaSecondary, ctaSecondaryHre
   .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
   .trust-line { color: #AEB3BA; font-size: 0.82rem; line-height: 1.5; letter-spacing: 0.01em; }
 
+  /* Anchor both languages to the photo even on very tall screens. */
+  @media (max-width: 860px) {
+    .hero {
+      --copy-start: clamp(160px, 50vw, 340px);
+      display: block;
+      min-height: 0;
+      padding: 0;
+    }
+    .hero-photo,
+    .hero-scrim { height: calc(var(--copy-start) + 100px); }
+    .hero-photo { object-position: 52% 22%; }
+    .hero-scrim {
+      background: linear-gradient(180deg, transparent 32%, rgba(23, 25, 29, .85) var(--copy-start), var(--graphite) 100%);
+    }
+    .hero-inner { padding-top: var(--copy-start); padding-bottom: 32px; }
+  }
+
   @media (max-width: 620px) {
-    .hero { min-height: max(720px, calc(100svh - 72px)); }
-    .hero-photo { object-position: 52% top; }
-    .hero-inner { padding-top: clamp(330px, 48vh, 390px); padding-bottom: 32px; }
-    .hero h1 { font-size: clamp(1.95rem, 9vw, 2.55rem); }
-    .hero p.lead { font-size: 0.98rem; line-height: 1.55; }
+    .hero h1 { font-size: clamp(1.8rem, 8vw, 2.45rem); margin-bottom: 12px; }
+    .hero p.lead { font-size: 0.98rem; line-height: 1.55; margin-bottom: 18px; }
     .hero-ctas { display: grid; grid-template-columns: 1fr; gap: 10px; }
     .hero-ctas .btn { width: 100%; }
     .trust-line { text-align: center; font-size: 0.76rem; max-width: 42ch; margin: 0 auto; }
+  }
+
+  /* Leave room for the first CTA above the consent banner on short phones. */
+  @media (max-width: 620px) and (max-height: 720px) {
+    .hero { --copy-start: clamp(94px, 100vh - 550px, 160px); }
   }
 
   @media (min-width: 861px) {

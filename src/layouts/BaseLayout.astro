@@ -1,5 +1,6 @@
 ---
 import Header from '../components/Header.astro';
+import admin from '../data/admin-v2.json';
 import Footer from '../components/Footer.astro';
 import CookieBanner from '../components/CookieBanner.astro';
 import Analytics from '../components/Analytics.astro';
@@ -249,7 +250,7 @@ const robotsContent = noindex
     <script type="application/ld+json" set:html={JSON.stringify(breadcrumbStructuredData)} />
   )}
 </head>
-<body>
+<body class:list={{ 'has-fixed-mobile-header': admin.header.stickyMobile }}>
   <a href="#main" class="skip-link">{lang === 'pl' ? 'Przejdź do treści głównej' : 'Skip to main content'}</a>
   <Header lang={lang} altPath={altPath} />
   <main id="main">
@@ -442,7 +443,8 @@ const robotsContent = noindex
   .transform-card img {
     width: 100%;
     height: auto !important;
-    aspect-ratio: auto !important;
+    /* Reserve the portrait space while lazy photos load, then use the intrinsic ratio. */
+    aspect-ratio: auto 4 / 5 !important;
     object-fit: contain !important;
     background: var(--graphite);
   }
