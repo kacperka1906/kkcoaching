@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Promotions from '../components/Promotions.astro';
 import copy from '../data/hybrid-v2.json';
-import admin from '../data/admin-v2.json';
+import { serviceIdentity } from '../lib/coaching-schema';
 
 const lang = 'en';
 const faqs = copy.faq.items.map(item => ({ q: item.q[lang], a: item.a[lang] }));
@@ -10,14 +10,11 @@ const structuredData = {
   '@context': 'https://schema.org',
   '@graph': [
     {
-      '@type': 'Service',
-      '@id': 'https://kkcoaching.fit/hybrid-coaching#service',
+      ...serviceIdentity('/hybrid-coaching'),
       name: copy.hero.heading[lang],
       serviceType: 'Hybrid Personal Training and Online Fitness Coaching',
       description: copy.seo.description[lang],
-      url: 'https://kkcoaching.fit/hybrid-coaching',
-      areaServed: { '@type': 'AdministrativeArea', name: 'Cwmbran, Torfaen, South Wales' },
-      provider: { '@type': 'Organization', '@id': 'https://kkcoaching.fit/#business', name: admin.brand.siteName, url: 'https://kkcoaching.fit/' }
+      areaServed: { '@type': 'AdministrativeArea', name: 'Cwmbran, Torfaen, South Wales' }
     },
     { '@type': 'FAQPage', mainEntity: faqs.map(item => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) }
   ]

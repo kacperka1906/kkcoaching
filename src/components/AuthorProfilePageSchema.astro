@@ -1,52 +1,18 @@
 ---
-import siteEn from '../data/site.en.json';
+import { siteUrl, personId } from '../lib/coaching-schema';
 
 interface Props { lang: 'en' | 'pl' }
 const { lang } = Astro.props;
 const isPl = lang === 'pl';
-const siteUrl = 'https://kkcoaching.fit';
-const personId = `${siteUrl}/#kacper-kaszowski`;
 const aboutUrl = `${siteUrl}${isPl ? '/pl/about' : '/about'}`;
-const sameAs = [siteEn.meta.instagramUrl, siteEn.meta.facebookUrl].filter(Boolean);
-const image = `${siteUrl}/images/kacper-kaszowski-personal-trainer-cwmbran.jpg`;
 
 const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'ProfilePage',
   '@id': `${aboutUrl}#profile`,
-  url: aboutUrl,
+  url: aboutUrl + '/',
   dateModified: '2026-11-12T00:00:00+00:00',
-  mainEntity: {
-    '@type': 'Person',
-    '@id': personId,
-    name: 'Kacper Kaszowski',
-    jobTitle: isPl ? 'Trener personalny' : 'Personal Trainer',
-    url: `${siteUrl}/about`,
-    image,
-    sameAs,
-    knowsLanguage: ['English', 'Polish'],
-    hasCredential: [
-      {
-        '@type': 'EducationalOccupationalCredential',
-        name: 'Level 3 Certificate in Planning and Delivering Personal Training',
-        credentialCategory: 'Professional qualification',
-        educationalLevel: 'Level 3'
-      },
-      {
-        '@type': 'EducationalOccupationalCredential',
-        name: 'Level 2 Diploma in Gym Instructing',
-        credentialCategory: 'Professional qualification',
-        educationalLevel: 'Level 2'
-      },
-      {
-        '@type': 'EducationalOccupationalCredential',
-        name: 'Focus Awards Level 4 Certificate in Nutrition for Weight Management and Athletic Performance (RQF)',
-        credentialCategory: 'Professional qualification',
-        educationalLevel: 'Level 4',
-        recognizedBy: { '@type': 'Organization', name: 'Focus Awards' }
-      }
-    ]
-  }
+  mainEntity: { '@id': personId }
 };
 ---
 <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />

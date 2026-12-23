@@ -5,6 +5,7 @@ import AllInOneReviews from '../../components/reviews/AllInOneReviews.astro';
 import Promotions from '../../components/Promotions.astro';
 import details from '../../data/service-details-v2.json';
 import admin from '../../data/admin-v2.json';
+import { serviceIdentity } from '../../lib/coaching-schema';
 
 const lang = 'pl';
 const copy = details.personalTraining;
@@ -16,23 +17,11 @@ const structuredData = {
   '@context': 'https://schema.org',
   '@graph': [
     {
-      '@type': 'Service',
-      '@id': 'https://kkcoaching.fit/pl/personal-training-cwmbran#service',
+      ...serviceIdentity('/pl/personal-training-cwmbran'),
       name: copy.hero.heading[lang],
       serviceType: 'Personal Training',
       description: copy.seo.description[lang],
-      url: 'https://kkcoaching.fit/pl/personal-training-cwmbran',
-      areaServed: { '@type': 'AdministrativeArea', name: `${location.city}, Torfaen, South Wales` },
-      provider: { '@type': 'Organization', '@id': 'https://kkcoaching.fit/#business', name: admin.brand.siteName, url: 'https://kkcoaching.fit' },
-      availableChannel: {
-        '@type': 'ServiceChannel',
-        serviceLocation: {
-          '@type': 'Place',
-          '@id': 'https://kkcoaching.fit/#jd-gyms-cwmbran-training-location',
-          name: location.venueName,
-          address: { '@type': 'PostalAddress', streetAddress: location.addressLine1, addressLocality: location.city, postalCode: location.postcode, addressCountry: location.country }
-        }
-      }
+      areaServed: { '@type': 'AdministrativeArea', name: `${location.city}, Torfaen, South Wales` }
     },
     { '@type': 'FAQPage', mainEntity: faqs.map(item => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) }
   ]
