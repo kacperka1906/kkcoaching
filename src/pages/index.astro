@@ -109,7 +109,7 @@ const featured = consentedTestimonials.find(t => t.data.featured) ?? consentedTe
       </div>
       {featured && (
         <div class="transform-card">
-          <img src={featured.data.image} alt={featured.data.imageAlt} width="640" height="480" loading="lazy" />
+          <img src={featured.data.image} alt={featured.data.imageAlt} width="420" height="525" loading="lazy" />
           <div class="transform-body">
             <div class="meta">
               <span>{featured.data.name}</span>
@@ -206,41 +206,4 @@ const featured = consentedTestimonials.find(t => t.data.featured) ?? consentedTe
   .final-cta h2 { color: var(--white); }
   .final-cta p { color: #F3D7DA; max-width: 52ch; margin: 0 auto 32px; font-size: 1.05rem; }
   .final-cta .btn-secondary { border-color: var(--white); }
-</style>
-
-<style is:global>
-  /* Only this page imports these overrides for the shared hero. */
-  /* Header.astro adds body padding from JS. Reserve the same space before it runs. */
-  @media (max-width: 940px) {
-    body:not(.has-fixed-mobile-header) > .site-header.sticky-mobile + #main .hero {
-      margin-top: 72px;
-    }
-  }
-
-  /* Keep the copy near the photo even in very tall or full-page renders. */
-  @media (max-width: 860px) {
-    #main .hero {
-      --copy-start: clamp(160px, 50vw, 340px);
-      display: block;
-      min-height: 0;
-      padding: 0;
-    }
-    #main .hero-photo,
-    #main .hero-scrim { height: calc(var(--copy-start) + 100px); }
-    #main .hero-photo { object-position: 52% 22%; }
-    #main .hero-scrim {
-      background: linear-gradient(180deg, transparent 32%, rgba(23, 25, 29, .85) var(--copy-start), var(--graphite) 100%);
-    }
-    #main .hero-inner { padding-top: var(--copy-start); padding-bottom: 32px; }
-  }
-
-  @media (max-width: 620px) {
-    #main .hero h1 { font-size: clamp(1.8rem, 8vw, 2.45rem); margin-bottom: 12px; }
-    #main .hero p.lead { margin-bottom: 18px; }
-  }
-
-  /* Leave room for the first CTA above the consent banner on short phones. */
-  @media (max-width: 620px) and (max-height: 720px) {
-    #main .hero { --copy-start: clamp(94px, 100vh - 550px, 160px); }
-  }
 </style>
