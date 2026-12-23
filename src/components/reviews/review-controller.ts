@@ -15,17 +15,25 @@ export function initializeReviews(root: HTMLElement) {
   const offset = (card: HTMLElement) => card.getBoundingClientRect().left - track.getBoundingClientRect().left + track.scrollLeft;
   function position() {
     const list = visible();
+    const left = track.scrollLeft;
     const maximum = Math.max(0, track.scrollWidth - track.clientWidth);
-    const atEnd = track.scrollLeft >= maximum - 2;
-    let index = list.length ? list.reduce((closest, card, i) => Math.abs(offset(card) - track.scrollLeft) < Math.abs(offset(list[closest]) - track.scrollLeft) ? i : closest, 0) : -1;
+    const atEnd = left >= maximum - 2;
+    const origin = track.getBoundingClientRect().left;
+    let index = -1;
+    let distance = Infinity;
+    list.forEach((card, i) => {
+      const gap = Math.abs(card.getBoundingClientRect().left - origin);
+      if (gap < distance) { index = i; distance = gap; }
+    });
     // At the end, report the final card even when several cards share the viewport.
     if (list.length && atEnd && maximum > 2) index = list.length - 1;
-    if (prev) prev.disabled = track.scrollLeft <= 2 || maximum <= 2;
-    if (next) next.disabled = atEnd || !list.length;
-    if (counter) counter.textContent = `${index + 1} / ${list.length}`;
-    // Fit the visible card, including expansion, instead of the tallest off-screen quote.
-    track.style.height = root.dataset.layout === 'carousel' && index >= 0
+    const height = root.dataset.layout === 'carousel' && index >= 0
       ? `${list[index].offsetHeight + 11}px` : '';
+    const label = `${index + 1} / ${list.length}`;
+    if (prev) prev.disabled = left <= 2 || maximum <= 2;
+    if (next) next.disabled = atEnd || !list.length;
+    if (counter && counter.textContent !== label) counter.textContent = label;
+    track.style.height = height;
     if (progress) {
       progress.style.width = `${list.length ? maximum <= 2 ? 100 : (index + 1) / list.length * 100 : 0}%`;
       progress.parentElement!.setAttribute('aria-valuemax', String(list.length));
@@ -33,16 +41,31 @@ export function initializeReviews(root: HTMLElement) {
     }
   }
   function clamps() {
+    // Measure every quote before changing buttons to avoid a layout per card.
+    const changes: Array<[HTMLButtonElement, boolean]> = [];
     cards.forEach(card => {
       if (card.hidden) return;
       const quote = card.querySelector<HTMLElement>('[data-quote]')!;
       const button = card.querySelector<HTMLButtonElement>('[data-expand]');
       if (!button) return;
       const expanded = button.getAttribute('aria-expanded') === 'true';
-      button.hidden = !expanded && quote.scrollHeight <= quote.clientHeight + 1;
+      const hidden = !expanded && quote.scrollHeight <= quote.clientHeight + 1;
+      if (button.hidden !== hidden) changes.push([button, hidden]);
+    });
+    changes.forEach(([button, hidden]) => { button.hidden = hidden; });
+  }
+  let measureQuotes = false;
+  function schedule(measure: boolean) {
+    measureQuotes ||= measure;
+    if (pending) return;
+    pending = requestAnimationFrame(() => {
+      pending = 0;
+      if (measureQuotes) clamps();
+      measureQuotes = false;
+      position();
     });
   }
-  function refresh() { cancelAnimationFrame(pending); pending = requestAnimationFrame(() => { clamps(); position(); }); }
+  const refresh = () => schedule(true);
   function navigate(direction: number) {
     const list = visible();
     const targets = list.map(offset);
@@ -83,8 +106,9 @@ export function initializeReviews(root: HTMLElement) {
     const ordered = sortReviews(cards.map(card => ({ id: card.dataset.reviewId! }) as ReviewItem), 'random', seed);
     ordered.forEach(item => track.append(cards.find(card => card.dataset.reviewId === item.id)!));
   }
-  track.addEventListener('scroll', refresh, { passive: true });
-  new ResizeObserver(refresh).observe(track);
+  track.addEventListener('scroll', () => schedule(false), { passive: true });
+  // ResizeObserver also delivers the initial size, so schedule only once.
+  if ('ResizeObserver' in window) new ResizeObserver(refresh).observe(track);
+  else refresh();
   new MutationObserver(() => { track.scrollTo({ left: 0, behavior: 'instant' }); refresh(); }).observe(root, { attributes: true, attributeFilter: ['data-layout'] });
-  refresh();
 }
