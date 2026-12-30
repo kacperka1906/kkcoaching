@@ -6,8 +6,8 @@ This map defines one primary search intent for each commercial URL so pages supp
 
 | URL | Primary intent | Supporting intent / entities | Role |
 |---|---|---|---|
-| `/` | KK Coaching brand + overview of personal training and online coaching | Cwmbran, 1:1, online coaching, hybrid coaching | Brand / service hub |
-| `/personal-training-cwmbran` | personal trainer Cwmbran | personal training Cwmbran, fitness coach Cwmbran, weight loss coaching Cwmbran, JD Gyms Cwmbran, fat loss, muscle building, gym confidence | Primary local commercial landing page |
+| `/` | personal trainer Cwmbran, personal trainer JD Gyms Cwmbran | KK Coaching, 1:1, hybrid and online coaching | Local trainer and current offers |
+| `/personal-training-cwmbran/` | 1:1 personal training at JD Gyms Cwmbran | In-person sessions, technique, programming and progression | Individual session details |
 | `/online-coaching` | online coaching / online personal trainer UK | online fitness coach, PT online, weight loss, fat loss, personalised training plan, check-ins, app, video feedback | National online commercial landing page |
 | `/hybrid-coaching` | hybrid personal training Cwmbran | hybrid coaching, online coaching + 1:1, JD Gyms Cwmbran | Local hybrid commercial landing page |
 | `/training-plan` | training plan / personalised training plan UK | workout plan, gym workout plan, gym training plan, fitness plan, one-off training programme | One-off plan commercial landing page |
@@ -41,7 +41,7 @@ Several more specific phrases returned “Bing doesn’t have enough data to sho
 
 ## Keyword use rules from this research
 
-- `/personal-training-cwmbran` owns the local PT cluster: **personal trainer Cwmbran**, **personal training Cwmbran**, **fitness coach Cwmbran** and local weight-loss support.
+- `/` introduces the personal trainer in Cwmbran and the full KK Coaching offer. `/personal-training-cwmbran/` explains how individual gym sessions work.
 - `/online-coaching` owns the remote coaching cluster: **online coaching**, **online personal trainer**, **online fitness coach** and **PT online** variants.
 - `/training-plan` owns the plan cluster: **training plan**, **workout plan**, **gym workout plan**, **gym training plan**, **fitness plan** and **personalised training plan**.
 - Broad phrases such as **weight loss**, **lose weight**, **weight loss plan** and **fat loss** are valuable, but they should not be crammed into every commercial page. Use them as natural outcome language now and build deeper informational content around them later.
@@ -62,14 +62,14 @@ Main findings:
 - **indywidualny plan treningowy** and **plan treningowy na siłownię** are strong, natural commercial phrases for `/pl/training-plan`.
 - **plan treningowy** on its own is broader and highly informational, so the commercial page should qualify it with personalised / gym / one-off context.
 - For outcome language, Polish service pages naturally use **redukcja**, **redukcja tkanki tłuszczowej**, **odchudzanie** and **schudnąć**. These should support service copy but not replace the service-intent keywords in titles/H1s.
-- For the local page, **polski trener personalny Cwmbran** and **trening personalny w Cwmbran** remain the right local long-tail phrases. Public tools do not expose enough volume to justify creating extra Polish city landing pages.
+- For **polski trener UK** and **polski trener personalny w UK**, use `/pl/`. Direct searches for in-person training in Polish to `/pl/personal-training-cwmbran/`.
 
 ## Polish intent map
 
 | URL | Primary intent | Supporting intent / entities | Role |
 |---|---|---|---|
-| `/pl` | KK Coaching + treningi 1:1 i prowadzenie online | Cwmbran, polski trener, coaching online, hybrid | Strona marki / hub usług |
-| `/pl/personal-training-cwmbran` | polski trener personalny Cwmbran | trening personalny w Cwmbran, JD Gyms Cwmbran, redukcja, budowanie mięśni | Główny lokalny landing PL |
+| `/pl/` | polski trener personalny w UK, polski trener UK | Treningi w Cwmbran, współpraca hybrydowa i prowadzenie online po polsku | Oferta i aktualne promocje |
+| `/pl/personal-training-cwmbran/` | trening personalny 1:1 w JD Gyms Cwmbran | Sesje po polsku, technika, dobór obciążeń i progresja | Szczegóły treningów stacjonarnych |
 | `/pl/online-coaching` | trener personalny online UK | prowadzenie online, trening personalny online, coaching online po polsku, plan treningowy, żywienie, raporty, aplikacja, WhatsApp | Landing online PL |
 | `/pl/hybrid-coaching` | coaching hybrydowy Cwmbran | prowadzenie online + treningi 1:1 | Landing hybrid PL |
 | `/pl/training-plan` | indywidualny plan treningowy | plan treningowy na siłownię, plan na siłownię, plan treningowy online, jednorazowa usługa | Landing planu PL |
@@ -81,7 +81,7 @@ Main findings:
 ## Rules for future content
 
 - Do not create additional city landing pages unless Search Console data shows real demand and each page can contain genuinely local, unique content.
-- The exact local head term **personal trainer Cwmbran** belongs primarily to `/personal-training-cwmbran`, not the homepage.
-- The homepage should remain a brand and service overview rather than a second copy of the local PT landing page.
+- Link to `/` or `/pl/` when the reader wants to meet the trainer or explore the full offer in that language.
+- Use **1:1 Personal Training** and **Treningi 1:1** in navigation and footer links to the individual session pages.
 - New informational articles should link naturally to the single commercial page that best matches the user's next step.
 - Polish pages should target Polish-language search intent in the UK rather than literal translations of English keywords.

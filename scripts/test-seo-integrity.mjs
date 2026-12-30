@@ -78,6 +78,46 @@ for (const [route, page] of pages) {
   if (!page.noindex) assert.ok(listed.has(route), `Indexable page is in sitemap: ${route}`);
 }
 
+// Check final HTML after admin sync, SEO overrides and URL normalisation.
+const readData = file => JSON.parse(fs.readFileSync(path.join(root, 'src/data', file), 'utf8'));
+const { home } = readData('admin-v2.json');
+const { personalTraining: pt } = readData('service-details-v2.json');
+const plain = value => value.replace(/<[^>]+>/g, '').replaceAll('&amp;', '&').replace(/\s+/g, ' ').trim();
+const anchors = html => [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)]
+  .map(([, tag, label]) => ({ href: attrs(tag).href, label: plain(label) }));
+
+for (const lang of ['en', 'pl']) {
+  const en = lang === 'en';
+  const prefix = en ? '/' : '/pl/';
+  const sessions = prefix + 'personal-training-cwmbran/';
+  const navLabel = en ? '1:1 Personal Training' : 'Treningi 1:1';
+  for (const [route, data, headings] of [
+    [prefix, home, [home.servicesIntro.heading[lang]]],
+    [sessions, pt, [pt.fit.heading[lang], pt.included.heading[lang]]]
+  ]) {
+    const { html } = pages.get(route);
+    assert.deepEqual([...html.matchAll(/<title>(.*?)<\/title>/gi)].map(m => plain(m[1])), [data.seo.title[lang]], route);
+    assert.deepEqual([...html.matchAll(/<h1\b[^>]*>(.*?)<\/h1>/gis)].map(m => plain(m[1])), [data.hero.heading[lang]], route);
+    const h2s = [...html.matchAll(/<h2\b[^>]*>(.*?)<\/h2>/gis)].map(m => plain(m[1]));
+    for (const heading of headings) assert.ok(h2s.includes(heading), route + ' missing ' + heading);
+  }
+  for (const route of listed) {
+    if ((route.startsWith('/pl/') ? 'pl' : 'en') !== lang) continue;
+    const { html } = pages.get(route);
+    for (const section of [html.match(/<nav\b[^>]*id="mainNav"[^>]*>.*?<\/nav>/is)?.[0], html.slice(html.lastIndexOf('<footer'))]) {
+      assert.ok(section && anchors(section).some(a => a.href === sessions && a.label === navLabel), route + ' missing 1:1 navigation');
+    }
+  }
+  for (const [route, label] of [
+    [prefix + 'about/', en ? 'personal trainer based in Cwmbran' : 'polskim trenerem personalnym w UK'],
+    [prefix + 'services/', en ? 'Personal training and online coaching in Cwmbran' : 'Poznaj wszystkie formy współpracy z polskim trenerem w UK'],
+    [sessions, en ? 'Explore my personal training and coaching options in Cwmbran' : 'Zobacz wszystkie możliwości współpracy po polsku']
+  ]) {
+    const main = pages.get(route).html.match(/<main\b[^>]*>.*?<\/main>/is)?.[0];
+    assert.ok(main && anchors(main).some(a => a.href === prefix && a.label === label), route + ' missing contextual homepage link');
+  }
+}
+
 const commercial = ['personal-training-cwmbran', 'online-coaching', 'hybrid-coaching', 'training-plan'];
 for (const prefix of ['/', '/pl/']) {
   for (const service of commercial) {
