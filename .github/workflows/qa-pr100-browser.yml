@@ -40,6 +40,7 @@ jobs:
               await page.addStyleTag({content:'[data-netlify-deploy-id][data-netlify-site-id],iframe[title="Netlify Drawer"]{display:none!important}'});
               const reject=page.locator('#cookie-reject');
               if (await reject.isVisible()) { await reject.press('Enter'); await reject.waitFor({state:'hidden',timeout:5000}); }
+              await page.locator('main img:not([loading="lazy"])').evaluateAll(async imgs => {await Promise.all(imgs.map(img => img.decode().catch(() => {})));});
               const info=await page.evaluate(()=>{
                 const h=document.querySelector('h1'), rect=h.getBoundingClientRect();
                 const imgs=[...document.querySelectorAll('main img')].filter(x=>x.loading!=='lazy');
@@ -49,7 +50,7 @@ jobs:
               });
               const result={route,width,status:res?.status(),...info};
               console.log(JSON.stringify(result));
-              if(!res?.ok()||info.h1Count!==1||!info.h1Visible||info.scrollWidth>width+2||(!route.includes('contact')&&info.ctaCount<1)||(route.includes('contact')&&(!info.form?.includes('email')||!info.form?.includes('consent'))))fails.push(result);
+              if(!res?.ok()||info.h1Count!==1||!info.h1Visible||info.scrollWidth>width+2||info.images.some(i=>!i.loaded)||(!route.includes('contact')&&info.ctaCount<1)||(route.includes('contact')&&(!info.form?.includes('email')||!info.form?.includes('consent'))))fails.push(result);
               await page.screenshot({path:'/tmp/pr100-shots/'+width+'-'+(route==='/'?'home':route.replaceAll('/','_'))+'.png',fullPage:false});
             }
             await context.close();
@@ -62,6 +63,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pr100-responsive-screenshots
+          name: pr100-responsive-final-screenshots
           path: /tmp/pr100-shots
           if-no-files-found: ignore
