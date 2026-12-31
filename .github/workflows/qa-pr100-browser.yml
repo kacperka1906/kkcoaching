@@ -1,0 +1,69 @@
+name: Stage A mobile and desktop QA
+on:
+  push:
+    branches:
+      - qa/pr100-browser-20261231
+permissions:
+  contents: read
+jobs:
+  browser-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install project and test browser
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Build actual postbuild HTML
+        run: npm run build
+      - name: Run existing browser regression suite
+        run: npm run test:browser
+      - name: Verify responsive deployed preview
+        run: |
+          mkdir -p /tmp/pr100-shots
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          const base = 'https://deploy-preview-100--kkcoaching-fit.netlify.app';
+          const routes = ['/', '/pl/', '/personal-training-cwmbran/', '/pl/personal-training-cwmbran/', '/contact/', '/pl/contact/'];
+          const browser = await chromium.launch({headless:true});
+          const fails=[];
+          for (const width of [360,390,430,1366]) {
+            const context = await browser.newContext({viewport:{width,height: width<500?844:960},deviceScaleFactor:1,isMobile:width<500,hasTouch:width<500});
+            const page = await context.newPage();
+            for (const route of routes) {
+              const res=await page.goto(base+route,{waitUntil:'domcontentloaded'});
+              await page.locator('h1').first().waitFor({state:'visible'});
+              await page.evaluate(() => document.fonts.ready);
+              const reject=page.locator('#cookie-reject');
+              if (await reject.isVisible()) await reject.click();
+              const info=await page.evaluate(()=>{
+                const h=document.querySelector('h1'), rect=h.getBoundingClientRect();
+                const imgs=[...document.querySelectorAll('main img')].filter(x=>x.loading!=='lazy');
+                const links=[...document.querySelectorAll('main a')].filter(x=>x.getClientRects().length&&x.getAttribute('href')?.includes('/contact/'));
+                const form=document.querySelector('form');
+                return {title:document.title,h1:h.textContent.trim(),h1Count:document.querySelectorAll('h1').length,width:innerWidth,scrollWidth:document.documentElement.scrollWidth,h1Visible:rect.width>0&&rect.x>=-1&&rect.right<=innerWidth+1,images:imgs.map(i=>({alt:i.alt,loaded:i.complete&&i.naturalWidth>0})),ctaCount:links.length,form:form?Array.from(form.elements).filter(e=>e.required).map(e=>e.name):null};
+              });
+              const result={route,width,status:res?.status(),...info};
+              console.log(JSON.stringify(result));
+              if(!res?.ok()||info.h1Count!==1||!info.h1Visible||info.scrollWidth>width+2||(!route.includes('contact')&&info.ctaCount<1)||(route.includes('contact')&&(!info.form?.includes('email')||!info.form?.includes('consent'))))fails.push(result);
+              await page.screenshot({path:'/tmp/pr100-shots/'+width+'-'+(route==='/'?'home':route.replaceAll('/','_'))+'.png',fullPage:true});
+            }
+            await context.close();
+          }
+          await browser.close();
+          if (fails.length) {console.error('FAILED',JSON.stringify(fails)); process.exit(1)}
+          console.log('PASS 24 responsive page checks');
+          JS
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr100-responsive-screenshots
+          path: /tmp/pr100-shots
+          if-no-files-found: ignore
