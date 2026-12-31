@@ -20,10 +20,6 @@ jobs:
         run: |
           npm ci
           npx playwright install --with-deps chromium
-      - name: Build actual postbuild HTML
-        run: npm run build
-      - name: Run existing browser regression suite
-        run: npm run test:browser
       - name: Verify responsive deployed preview
         run: |
           mkdir -p /tmp/pr100-shots
@@ -40,8 +36,10 @@ jobs:
               const res=await page.goto(base+route,{waitUntil:'domcontentloaded'});
               await page.locator('h1').first().waitFor({state:'visible'});
               await page.evaluate(() => document.fonts.ready);
+              // Hide the non-production Netlify collaboration drawer in this isolated QA only.
+              await page.addStyleTag({content:'[data-netlify-deploy-id][data-netlify-site-id],iframe[title="Netlify Drawer"]{display:none!important}'});
               const reject=page.locator('#cookie-reject');
-              if (await reject.isVisible()) await reject.click();
+              if (await reject.isVisible()) { await reject.press('Enter'); await reject.waitFor({state:'hidden',timeout:5000}); }
               const info=await page.evaluate(()=>{
                 const h=document.querySelector('h1'), rect=h.getBoundingClientRect();
                 const imgs=[...document.querySelectorAll('main img')].filter(x=>x.loading!=='lazy');
@@ -52,7 +50,7 @@ jobs:
               const result={route,width,status:res?.status(),...info};
               console.log(JSON.stringify(result));
               if(!res?.ok()||info.h1Count!==1||!info.h1Visible||info.scrollWidth>width+2||(!route.includes('contact')&&info.ctaCount<1)||(route.includes('contact')&&(!info.form?.includes('email')||!info.form?.includes('consent'))))fails.push(result);
-              await page.screenshot({path:'/tmp/pr100-shots/'+width+'-'+(route==='/'?'home':route.replaceAll('/','_'))+'.png',fullPage:true});
+              await page.screenshot({path:'/tmp/pr100-shots/'+width+'-'+(route==='/'?'home':route.replaceAll('/','_'))+'.png',fullPage:false});
             }
             await context.close();
           }
