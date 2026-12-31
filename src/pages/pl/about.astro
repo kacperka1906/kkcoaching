@@ -9,9 +9,9 @@ const aboutImage = copy.image;
 const originalAboutLead = site.story.bodyFull;
 const aboutLead = originalAboutLead.replace(
   'Nazywam się Kacper Kaszowski i prowadzę KK Coaching.',
-  'Nazywam się Kacper Kaszowski, jestem trenerem personalnym w Cwmbran i prowadzę KK Coaching.'
+  'Nazywam się Kacper Kaszowski, jestem polskim trenerem personalnym w UK i prowadzę KK Coaching.'
 );
-const aboutLeadLinkText = 'trenerem personalnym w Cwmbran';
+const aboutLeadLinkText = 'polskim trenerem personalnym w UK';
 const aboutLeadHasLinkText = aboutLead.includes(aboutLeadLinkText);
 const [aboutLeadBefore, aboutLeadAfter = ''] = aboutLeadHasLinkText
   ? aboutLead.split(aboutLeadLinkText)
@@ -43,7 +43,7 @@ const [aboutLeadBefore, aboutLeadAfter = ''] = aboutLeadHasLinkText
         <span class="eyebrow">{copy.heroEyebrow[lang]}</span>
         <h1>{site.story.heading}</h1>
         <p class="lead">
-          {aboutLeadHasLinkText ? <>{aboutLeadBefore}<a href="/pl/personal-training-cwmbran/">{aboutLeadLinkText}</a>{aboutLeadAfter}</> : aboutLead}
+          {aboutLeadHasLinkText ? <>{aboutLeadBefore}<a href="/pl/">{aboutLeadLinkText}</a>{aboutLeadAfter}</> : aboutLead}
         </p>
       </div>
     </div>

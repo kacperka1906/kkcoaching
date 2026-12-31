@@ -58,8 +58,8 @@
         "enabled": true,
         "style": "link",
         "label": {
-          "en": "Personal Training Cwmbran",
-          "pl": "Trener personalny Cwmbran"
+          "en": "1:1 Personal Training",
+          "pl": "Treningi 1:1"
         },
         "href": {
           "en": "/personal-training-cwmbran",
@@ -175,8 +175,8 @@
       {
         "enabled": true,
         "label": {
-          "en": "Personal Training Cwmbran",
-          "pl": "Trener personalny Cwmbran"
+          "en": "1:1 Personal Training",
+          "pl": "Treningi 1:1"
         },
         "href": {
           "en": "/personal-training-cwmbran",
@@ -558,11 +558,11 @@
     "seo": {
       "title": {
         "en": "Personal Trainer Cwmbran & Online Coach | KK Coaching",
-        "pl": "Polski trener personalny w UK | KK Coaching"
+        "pl": "Polski trener personalny w UK | Cwmbran i online | KK Coaching"
       },
       "description": {
         "en": "Personal trainer in Cwmbran and online fitness coach across the UK. Individual training, personalised meal plans, progress tracking and ongoing support.",
-        "pl": "Trenuj ze mną w JD Gyms Cwmbran lub online w całej Wielkiej Brytanii. Poznaj różnice między treningiem 1:1, współpracą hybrydową i prowadzeniem online."
+        "pl": "Trenuj po polsku w JD Gyms Cwmbran lub online w całym UK. W prowadzeniu online i hybrydowym dostajesz indywidualny plan treningowy i jadłospis."
       }
     },
     "hero": {
@@ -662,8 +662,8 @@
         "pl": "Współpraca"
       },
       "heading": {
-        "en": "Choose the level of support that fits you",
-        "pl": "Wybierz tyle wsparcia, ile naprawdę potrzebujesz"
+        "en": "Personal training in Cwmbran and online coaching",
+        "pl": "Treningi w Cwmbran i prowadzenie online po polsku"
       },
       "body": {
         "en": "Choose the way you want to work with me. Open any option to see the full details, current pricing and exactly what is included.",
